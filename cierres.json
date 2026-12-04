@@ -76,5 +76,13 @@
     "fecha": "12/4/2026",
     "editor": "produccion",
     "timestamp": "2026-12-04T23:27:42.551Z"
+  },
+  {
+    "op": "30550",
+    "part": "1/1",
+    "cant": null,
+    "fecha": "12/4/2026",
+    "editor": "produccion",
+    "timestamp": "2026-12-04T23:45:11.205Z"
   }
 ]
