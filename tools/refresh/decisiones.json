@@ -6,7 +6,10 @@
    "nota": "cortes manuales de rectángulos o tiras de malla (Chato, 05/oct/2026)"
   }
  },
- "reestructuradas": {},
+ "reestructuradas": {
+  "31534": "keep",
+  "_nota": "31534: el panel la tiene en 1/2 (entregada) y 2/2 (pendiente); el PROD la sigue trayendo con otra numeración. Se mantiene la del panel (Chato, 04/dic/2026)."
+ },
  "vendedor_pedido": {
   "P-29399": "LF",
   "P-29406": "EM",
@@ -41,6 +44,11 @@
     "GOLPE": "200"
    },
    "nota": "El PROD trae 100 en la partida 3/3 por error; son 200 (Chato, 12/oct/2026). Quitar cuando el ERP lo corrija."
+  },
+  "31328": {
+   "CANT": "25000",
+   "GOLPE": "25000",
+   "nota": "El PROD baja la cantidad a 10000; se mantienen las 25000 del panel, con la fecha de producción del PROD, 11/ene/2027 (Chato, 04/dic/2026). Quitar cuando el ERP lo corrija."
   }
  },
  "descartar_prod": {
@@ -56,5 +64,8 @@
   "9098": "stock pero se descarta (Chato, 22/oct/2026)",
   "26121": "stock pero se descarta (Chato, 22/oct/2026)",
   "29841": "stock pero se descarta (Chato, 22/oct/2026)"
+ },
+ "una_fila_prod": {
+  "31328": "el PROD repite la partida 1/1 (dos filas de 10000); se queda solo una (Chato, 04/dic/2026)."
  }
 }

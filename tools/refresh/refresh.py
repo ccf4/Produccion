@@ -635,6 +635,16 @@ def run(a):
             antes = len(prod_rows)
             prod_rows = [r for r in prod_rows if (norm_sub(r['SUBAREA']) or '').upper() not in {x.upper() for x in desc.get(r['OP'], []) if not str(x).startswith('_')}]
             if len(prod_rows) != antes: notes.append('PROD: se descartaron %d fila(s) según decisiones.json (descartar_prod): %s.' % (antes - len(prod_rows), ', '.join(sorted(k for k in desc if not k.startswith('_')))))
+        uf = {k for k in decisions.get('una_fila_prod', {}) if not k.startswith('_')}   # {"31328": "..."}: el PROD repite la partida; se queda solo la primera fila de cada (OP,PART,SUBAREA)
+        if uf:
+            vistos, limpio, quitadas = set(), [], 0
+            for r in prod_rows:
+                k = (r['OP'], r['PART'], (norm_sub(r['SUBAREA']) or '').upper())
+                if r['OP'] in uf and k in vistos: quitadas += 1; continue
+                vistos.add(k); limpio.append(r)
+            if quitadas:
+                notes.append('PROD: se descartaron %d fila(s) repetidas según decisiones.json (una_fila_prod): %s.' % (quitadas, ', '.join(sorted(uf))))
+            prod_rows = limpio
         if READ_PROD_INFO.get('fantasmas'): notes.append('PROD: se descartaron %d fila(s) repetidas con CANT=0 y GOLPE=0 (el ERP repite la partida; se queda la que trae cantidad).' % READ_PROD_INFO['fantasmas'])
         prod_info = {'archivo': os.path.basename(inputs['prod']), 'fecha': pdate, 'header': hdate,
                      'aplicar': bool(a.force_prod or (pdate and (not hdate or pdate > hdate)))}
