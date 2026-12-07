@@ -3056,7 +3056,7 @@ function renderGantt(){
   if(!src.length){container.innerHTML='<div style="color:var(--muted);padding:20px">Sin datos.</div>';return;}
   var T=today();
   var allDates=[];
-  src.forEach(function(r){var fe=pd(r.FVALE),fp=pd(r.Fprod||r.FProm);if(fe)allDates.push(fe);if(fp)allDates.push(fp);});
+  src.forEach(function(r){var fe=pd(r.FEMIT)||pd(r.FVALE),fp=pd(r.Fprod||r.FProm);if(fe)allDates.push(fe);if(fp)allDates.push(fp);});
   if(!allDates.length)return;
   var minD=new Date(Math.min.apply(null,allDates));
   var maxD=new Date(Math.max.apply(null,allDates));
@@ -3125,7 +3125,7 @@ function renderGantt(){
       var _spark=subSparklineHtml(_weekSums,_tot,col,_unit);
       rows.push({h:SUB_H,pad:'0 10px 0 20px',flex:true,labelStyle:'font-size:11px;font-weight:600;color:var(--muted);',border:'var(--subbd)',bg:'var(--subband)',labelBg:'var(--subband)',label:'<div style="display:flex;flex-direction:column;gap:1px;overflow:visible;width:100%;"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px;">'+subIcon(se[0],area)+sub+'</div>'+_spark+'</div>',content:'<div style="position:absolute;top:0;bottom:0;left:0;right:0;opacity:.45;pointer-events:none">'+wkBands()+'</div>'+todayLine()});
       ops.forEach(function(r){
-        var fe=pd(r.FVALE),fp=pd(r.Fprod||r.FProm);
+        var fe=pd(r.FEMIT)||pd(r.FVALE),fp=pd(r.Fprod||r.FProm);
         var startDay=fe?Math.max(0,daysDiff(minD,fe)):0;
         var endDay=fp?Math.min(totalDays-1,daysDiff(minD,fp)):startDay;
         var barW=Math.max(dayW,(endDay-startDay+1)*dayW);
