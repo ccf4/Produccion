@@ -7,8 +7,8 @@
   }
  },
  "reestructuradas": {
-  "31534": "keep",
-  "_nota": "31534: el panel la tiene en 1/2 (entregada) y 2/2 (pendiente); el PROD la sigue trayendo con otra numeración. Se mantiene la del panel (Chato, 04/dic/2026)."
+  "31676": "xlsx",
+  "_nota": "31676: el PROD la parte en 1/2 Disco 600 y 2/2 Tapas 1000; se usa la del PROD (Chato, 07/dic/2026)."
  },
  "vendedor_pedido": {
   "P-29399": "LF",
@@ -25,7 +25,12 @@
   "31361": {
    "2/2|2500": "2b/2",
    "2/2|3000": "2c/2",
-   "nota": "PROD parte el PACK pendiente en 2500 (10/12) y 3000 (10/22); el panel ya tenía 2a/2 entregada (Chato, 06/oct/2026)"
+   "nota": "PROD parte el PACK pendiente en 2500 (10/12), 3000 (10/22) y 1500 (se queda en 2c/2); el panel ya tenía 2a/2 entregada (Chato, 06/oct/2026; 07/dic/2026)",
+   "2/2|1500": "2c/2"
+  },
+  "31534": {
+   "1/1": "2/2",
+   "nota": "El PROD trae la pieza pendiente como 1/1; en el panel es la 2/2 (1/2 ya entregada) (Chato, 07/dic/2026)"
   }
  },
  "forzar": {
