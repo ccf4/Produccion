@@ -1772,7 +1772,7 @@ function aLbl(a){return a==='ALMC'?'Almac\u00e9n':a;}
 function subIcon(sub,area){
   var s=normSub(sub)||sub||'';
   if(area==='Aros'&&(sub==='NUEVO'||s==='Nuevo'))s='Nuevo';
-  var aliases={'Tubulares':'Tubular','Ftubo':'Tubular','P.filtrante':'P.Filtrante','Placa filtrante':'P.Filtrante','Aro nuevo':'Nuevo','Armar':'Armar / Puntear','Armar / puntear':'Armar / Puntear','Puntear':'Armar / Puntear','ARILLOS':'Arillos','Arillos':'Arillos','MALLA':'Malla','Malla':'Malla','EMPAQUE':'Empaque','Empaque':'Empaque','BANDA':'Banda','Pack / dona':'Pack / Dona','RUMBA':'Rumba'};
+  var aliases={'Tubulares':'Tubular','Tubulares H':'Tubular','Ftubo':'Tubular','P.filtrante':'P.Filtrante','Placa filtrante':'P.Filtrante','Aro nuevo':'Nuevo','Armar':'Armar / Puntear','Armar / puntear':'Armar / Puntear','Puntear':'Armar / Puntear','ARILLOS':'Arillos','Arillos':'Arillos','MALLA':'Malla','Malla':'Malla','EMPAQUE':'Empaque','Empaque':'Empaque','BANDA':'Banda','Pack / dona':'Pack / Dona','RUMBA':'Rumba'};
   var sUp=s.toUpperCase();
   var key=(s==='Remallado'&&area==='Varios')?'Remallado Varios':
     (sUp.includes('MANUAL')&&sUp!=='MANUAL')?'Manual':
@@ -2110,7 +2110,7 @@ function buildGrid(WS,gridId,countId,sumId,badgesId){
     html+='<div class="week-row" style="min-height:0"><div class="row-label" style="height:22px;min-height:22px;background:var(--areaband);font-size:11px;font-weight:700;color:'+col+'"><span style="width:7px;height:7px;border-radius:50%;background:'+col+';display:inline-block;flex-shrink:0"></span>'+aLbl(area)+'</div>';
     days.forEach(function(dayD,dhi){var isT=dayD.toDateString()===T.toDateString(),isNW=dhi===days.length-1;html+='<div class="day-cell '+(isT?'today':'')+(isNW?' next-week-col':'')+'" style="height:22px;min-height:22px;background:var(--areaband2)"></div>';});
     html+='</div>';
-    var _subOrd=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
+    var _subOrd=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares H','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
     var subareas=_subOrd.filter(function(s){return areaSubMap[area]&&areaSubMap[area][s];}).concat(Object.keys(areaSubMap[area]||{}).filter(function(s){return _subOrd.indexOf(s)===-1;}));
     subareas.forEach(function(subarea){
       var subInfo=areaSubMap[area][subarea]||{cant:0,golpe:0,opSet:new Set()};
@@ -2541,7 +2541,7 @@ function updateNavHighlight(T,WS){
   }
 }
 
-var SUB_ORD=['Disco','Pack','Manual','Oblongo/Manual','Ri\u00f1on','Ri\u00f1on/Manual','Oblongo','Tiras','Tapas','Armar','Tubular','Tubulares','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo','Pack Rect / Manual'];
+var SUB_ORD=['Disco','Pack','Manual','Oblongo/Manual','Ri\u00f1on','Ri\u00f1on/Manual','Oblongo','Tiras','Tapas','Armar','Tubular','Tubulares H','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo','Pack Rect / Manual'];
 function nOrdP(n){return nOrd(n);}
 // Resumen por área y subárea de todo lo pendiente (respeta vendedor, búsqueda y filtros de la lista)
 function renderResumenAbiertas(d,aF){
@@ -2954,13 +2954,13 @@ function renderHistorico(){
   });
   var _aOrder=['Disco','Aros','Telar','Varios','ALMC'];
   var _sortedAreas=_aOrder.filter(function(a){return areaMap[a];}).concat(Object.keys(areaMap).filter(function(a){return _aOrder.indexOf(a)===-1&&areaMap[a];})).filter(function(a){return !_hAny||_hSel[a];});
-  var _subOrder=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares','Remallado','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
+  var _subOrder=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares H','Remallado','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
   var _sSel=window._histSubs||{};
   function _subKeysFor(area){
     var subs=areaMap[area]||{};
     if(area==='Disco'){
       var PM=normSub('Pack / Manual');
-      var rows=[['Disco','Pack'],['Oblongo','Manual',PM,'Tiras'],['Tubulares']];
+      var rows=[['Disco','Pack'],['Oblongo','Manual',PM,'Tiras'],['Tubulares H']];
       var cov=[].concat.apply([],rows);
       var left=Object.keys(subs).filter(function(x){return cov.indexOf(x)===-1;});
       return cov.concat(left).filter(function(x){return subs[x];});
@@ -3014,7 +3014,7 @@ function renderHistorico(){
     html+='<div style="display:flex;align-items:center;gap:6px;margin:18px 0 10px 0"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+col+'"></span><span style="font-size:14px;font-weight:700;color:'+col+'">'+aLbl(area)+'</span></div>';
     html+='<div style="display:flex;flex-wrap:wrap;gap:12px">';
     if(area==='Disco'){
-      var rowsDisco=[['Disco','Pack'],['Oblongo','Manual',PACK_MANUAL,'Tiras'],['Tubulares']];
+      var rowsDisco=[['Disco','Pack'],['Oblongo','Manual',PACK_MANUAL,'Tiras'],['Tubulares H']];
       var covered=[].concat.apply([],rowsDisco);
       var leftover=Object.keys(subs).filter(function(s){return covered.indexOf(s)===-1;});
       if(leftover.length)rowsDisco.push(leftover);
@@ -3107,7 +3107,7 @@ function renderGantt(){
   _sortedAreas.forEach(function(area){
     var subs=areaMap[area],col=ac(area);
     rows.push({h:AREA_H,pad:'0 10px',flex:false,labelStyle:'font-size:12px;font-weight:700;color:'+col+';',border:'var(--border)',bg:'rgba(59,130,246,.03)',label:'<span style="display:inline-flex;align-items:center;gap:6px;vertical-align:middle">'+areaIcon(area,14)+aLbl(area)+'</span>',content:wkBands()+todayLine()});
-    var _subOrder=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares','Remallado','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
+    var _subOrder=['Disco','Pack','Manual','Oblongo/Manual','Riñon','Riñon/Manual','Oblongo','Pack Rect / Manual','Tiras','Tapas','Armar','Tubular','Tubulares H','Remallado','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo'];
     var _subsKeys=_subOrder.filter(function(s){return subs[s];}).concat(Object.keys(subs).filter(function(s){return _subOrder.indexOf(s)===-1&&subs[s];}));
     _subsKeys.forEach(function(subKey){
       var se=[subKey,subs[subKey]];
@@ -3308,7 +3308,7 @@ function showDayTip(el){
     groups[key].pz+=(parseInt(r.CANT)||0);groups[key].ops[String(r.OP)]=1;opSet[String(r.OP)]=1;
   });
   var aOrd=['Disco','Aros','Telar','Varios','ALMC'];
-  var sOrd=['Disco','Pack','Manual','Oblongo/Manual','Ri\u00f1on','Ri\u00f1on/Manual','Oblongo','Tiras','Tapas','Armar','Tubular','Tubulares','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo','Pack Rect / Manual'];
+  var sOrd=['Disco','Pack','Manual','Oblongo/Manual','Ri\u00f1on','Ri\u00f1on/Manual','Oblongo','Tiras','Tapas','Armar','Tubular','Tubulares H','Remallado','Empaque','Criba','Eliminador','Placa filtrante','Embolsados','Nuevo','Pack Rect / Manual'];
   var list=Object.keys(groups).map(function(k){return groups[k];}).sort(function(a,b){
     var ia=aOrd.indexOf(a.area),ib=aOrd.indexOf(b.area);ia=ia<0?99:ia;ib=ib<0?99:ib;
     if(ia!==ib)return ia-ib;
@@ -3393,7 +3393,7 @@ function normSub(s){
   var map={'FTUBO':'Tubular','TAPAS':'Tapas','MANUAL':'Manual','DISCO':'Disco',
     'PACK':'Pack','OBLONGO':'Oblongo','REMALLADO':'Remallado','CRIBA':'Criba',
     'ELIMINADOR':'Eliminador','P.FILTRANTE':'Placa filtrante','EMBOLSADOS':'Embolsados',
-    'TUBULARES':'Tubulares','ARMAR':'Armar','HELVEX':'Tubulares','NUEVO':'Nuevo',
+    'TUBULARES':'Tubulares H','TUBULARES H':'Tubulares H','ARMAR':'Armar','HELVEX':'Tubulares H','NUEVO':'Nuevo',
     'RINON':'Riñon','RIÑON':'Riñon','TIRAS':'Tiras','PACK RECT / MANUAL':'Packs rectangulares','PACK RECT':'Packs rectangulares'};
   var s2=s.trim();
   if(s2[0]===':'||s2[0]==='.') s2=s2.slice(1);
