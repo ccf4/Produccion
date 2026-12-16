@@ -520,6 +520,15 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 #bigView .bFi{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'h n' 's s';align-items:center;column-gap:8px}
 #bigView .bFh{grid-area:h}#bigView .bFn{grid-area:n;text-align:right;margin-top:0;font-size:26px}#bigView .bFi small{grid-area:s;margin-top:3px}
 #bigView .bFi{min-width:0;padding:9px 10px}#bigView .bFh svg{width:30px;height:30px}#bigView .bFh{min-width:0}#bigView .bFh b{overflow:hidden;text-overflow:ellipsis;font-size:12px}#bigView .bFn{font-size:22px;min-width:0}
+#fxCard{margin:12px 0 10px}
+#fxBar .cs-lg{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 14px;margin:0;gap:6px 0;justify-content:center;position:relative;flex-wrap:wrap;align-items:center}
+#fxBar .cs-lr{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+#fxBar .cs-lr+.cs-lr{margin-left:12px;padding-left:12px;border-left:1px solid var(--border)}
+#fxBar .cs-lr>.cs-lt{margin-right:6px;text-transform:uppercase;font-size:10px;letter-spacing:.5px;color:var(--muted)}
+#fxBar .cs-lg .cs-chip{padding:2px 7px}
+#fxBar .cs-lg.filt .cs-clr{display:inline}
+@media(min-width:901px){#fxBar .cs-lg{flex-wrap:nowrap}#fxBar .cs-lr{flex-wrap:nowrap;white-space:nowrap}#fxBar .cs-clr{position:absolute;right:14px;top:50%;transform:translateY(-50%)}}
+@media(max-width:900px){#fxBar .cs-lr{justify-content:center;flex-basis:100%}#fxBar .cs-lr+.cs-lr{margin-left:0;padding-left:0;border-left:0}#fxBar .cs-clr{flex-basis:100%;text-align:center}}
 </style>
 </head>
 <body>
@@ -553,6 +562,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   <div class="tab" onclick="switchTab('historico')">Histórico</div>
 </div>
 <main>
+  <div id="fxCard"><div id="fxBar"></div></div>
   <div class="view active" id="view-semana">
     <div class="st"><span class="dot" style="background:var(--danger)"></span><span onclick="toggleLateSection()" style="cursor:pointer;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;transition:background .1s;overflow:hidden;flex:1 1 260px;min-width:0;min-height:44px;box-sizing:border-box" onmouseenter="this.style.background='var(--surface)'" onmouseleave="this.style.background='var(--surface2)'"><span style="flex-shrink:0">Vencidas<span id="lcCount" style="font-size:11px;color:var(--muted);font-weight:400;margin-left:6px"></span></span><span id="lcBadges" style="display:flex;align-items:center;gap:6px;overflow-x:auto;flex:1;min-width:0;-webkit-overflow-scrolling:touch"></span><span style="flex-shrink:0;display:flex;align-items:center;gap:4px;color:var(--accent);font-size:11px;font-weight:600"><span id="lcLabel" class="lc-label">Ver detalle</span><svg id="lcChevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;transition:transform .15s"><polyline points="6 9 12 15 18 9"></polyline></svg></span></span></div>
     <div class="card" id="loCard" style="display:none;margin-top:8px"><div class="card-body" id="lo" style="padding:12px"></div></div>
@@ -593,8 +603,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
       <div class="fb" onclick="filterAll('X Rev',this)">X Rev</div>
       <div class="fb" onclick="filterAll('Alm x ent',this)">Alm x Ent</div>
       <div class="fb" onclick="filterAll('RECORTE',this)">Recorte</div>
-      <span class="fl" style="margin-left:10px">Area:</span>
-      <span id="afBtns" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"></span>
+      <span id="afBtns" style="display:none"></span>
     </div>
     <div class="card"><div style="overflow-x:auto">
       <table class="gantt-table"><thead><tr>
@@ -961,7 +970,7 @@ function getResumenData(){
   while(bizD2<2){cutoff2.setDate(cutoff2.getDate()-1);var dow2=cutoff2.getDay();if(dow2!==0&&dow2!==6)bizD2++;}
   var seenClosed={},closedRecent=[];
   TERM.forEach(function(r){
-    if(r.STATUS==='C')return;
+    if(r.STATUS==='C'||!fxPass(r))return;
     var ft=pd(r.FTERM);
     if(!ft||ft<cutoff2||ft>T)return;
     if(seenClosed[r.OP])return;
@@ -1242,7 +1251,7 @@ function getEntregas7(){
   var T=today(),c0=new Date(T);c0.setDate(c0.getDate()-7);
   var seen={},list=[];
   TERM.forEach(function(r){
-    if(r.STATUS==='C')return;
+    if(r.STATUS==='C'||!fxPass(r))return;
     var ft=pd(r.FTERM);
     if(!ft||ft<c0||ft>T||seen[r.OP])return;
     seen[r.OP]=true;list.push(r);
@@ -1875,7 +1884,16 @@ function mnetTipo(art){
 }
 function searchQ(){return ((document.getElementById('searchBox')||{}).value||'').trim().toLowerCase();}
 function matchSearch(opStr,pedStr){var q=searchQ();if(!q)return true;var qc=q.replace(/-/g,'');if(String(opStr).toLowerCase().indexOf(qc)>=0)return true;if((pedStr||'').toLowerCase().replace(/-/g,'').indexOf(qc)>=0)return true;var cli=CLIENTES[pedStr];if(cli){if((cli.nombre||'').toLowerCase().indexOf(qc)>=0)return true;}return false;}
-function activeData(){return DATA.filter(function(d){return matchSearch(d.OP,ped(d.OP));});}
+function fxPass(d){
+  if(typeof _resFil==='undefined'||!_resFil)return true;
+  var sel=window._todasAreas||{},aAny=Object.keys(sel).some(function(k){return sel[k];});
+  if(aAny&&!sel[d.AREA])return false;
+  var ages=Object.keys(_resFil.a).filter(function(k){return _resFil.a[k];});
+  if(!ages.length&&!_resFil.v)return true;
+  if(ages.length){var fe=pd(d.FEMIT)||pd(d.FVALE);if(!fe)return false;var n=Math.max(0,daysDiff(fe,today()));var ak=n<=15?0:(n<=30?1:(n<=60?2:3));if(ages.indexOf(String(ak))<0)return false;}
+  if(_resFil.v){var p=pd(d.Fprod||d.FProm);if(d.STATUS==='T'||d.STATUS==='C'||!p||p>=today())return false;}
+  return true;}
+function activeData(){return DATA.filter(function(d){return fxPass(d)&&matchSearch(d.OP,ped(d.OP));});}
 function activeMissing(){return MISSING.filter(function(m){return matchSearch(m.OP,m.PEDIDO);});}
 
 function switchTab(t){
@@ -2385,7 +2403,7 @@ function renderSemana(T){
   // ---- Stock programado: partidas abiertas de OPs S/H (TIPORD en PROD) con fecha vigente; las vencidas salen en Vencidas ----
   var skRows=RAW.filter(function(x){
     if((x.STATUS||'').trim().toUpperCase()!=='V'||!isStock(x.OP))return false;
-    if(!enVentana(x,T)||!matchSearch(x.OP,ped(x.OP)))return false;
+    if(!enVentana(x,T)||!fxPass(x)||!matchSearch(x.OP,ped(x.OP)))return false;
     var f=pd(x.Fprod||x.FProm);return !f||f>=T;
   });
   var skG={},skIc={};
@@ -2430,7 +2448,7 @@ function renderSemana(T){
   var seenClosed={};
   var closedRecent=[];
   TERM.forEach(function(r){
-    if(r.STATUS==='C')return;
+    if(r.STATUS==='C'||!fxPass(r))return;
     var ft=pd(r.FTERM);
     if(!ft||ft<cutoff||ft>T)return;
     if(seenClosed[r.OP])return;
@@ -2629,13 +2647,13 @@ function renderResumenAbiertas(d,aF){
   cas+='</div>';
   var LB=[['0','\u2264 15 d'],['1','16\u201330 d'],['2','31\u201360 d'],['3','> 60 d']];
   var leg='<div class="cs-lg"><span class="cs-lt">Antig\u00fcedad de la orden</span>'+LB.map(function(b){return '<span class="cs-chip" data-f="'+b[0]+'" onclick="resFilToggle(\''+b[0]+'\')"><i class="cx'+b[0]+'"></i>'+b[1]+'</span>';}).join('')+'<span class="cs-chip" data-f="v" onclick="resFilToggle(\'v\')"><i class="cxv-k"></i>Vencida</span>'+(function(){var sel=window._todasAreas||{},o='<span class="cs-lt cs-ar-t" style="margin-left:6px">\u00c1rea</span>';['Disco','Aros','Telar','Varios','ALMC'].filter(function(a){return DATA.some(function(r){return r.AREA===a;});}).forEach(function(a){o+='<span class="cs-chip cs-ar'+(sel[a]?' on':'')+'" onclick="toggleTodasArea(\''+a+'\')" style="display:inline-flex;align-items:center">'+areaIcon(a,14)+'<span style="margin-left:4px">'+aLbl(a)+'</span></span>';});return o;})()+'<span class="cs-clr" onclick="resFilClear()">Quitar filtro</span><span class="cs-hint" id="csHint">1 casilla = 1 orden por sub\u00e1rea</span></div>';
-  cas=cas.replace('@@LEG@@',leg);
+  window._resLeg=leg;cas=cas.replace('@@LEG@@','');
   window._resTabla=h;window._resCas=cas;
   paintResumen();
 }
 var _resFil={a:{},v:false};
-function resFilToggle(k){if(k==='v')_resFil.v=!_resFil.v;else _resFil.a[k]=!_resFil.a[k];applyResFil();renderTable();}
-function resFilClear(){_resFil={a:{},v:false};var ha=Object.keys(window._todasAreas||{}).some(function(k){return window._todasAreas[k];});if(ha){window._todasAreas={};renderTodasAreaBtns();renderTable();}else{applyResFil();renderTable();}}
+function resFilToggle(k){if(k==='v')_resFil.v=!_resFil.v;else _resFil.a[k]=!_resFil.a[k];fxApply();}
+function resFilClear(){_resFil={a:{},v:false};window._todasAreas={};fxApply();}
 function applyResFil(){
   var body=document.getElementById('tdBody');if(!body)return;
   var ages=Object.keys(_resFil.a).filter(function(k){return _resFil.a[k];}),act=ages.length>0||_resFil.v,n=0,seen={};
@@ -2663,8 +2681,7 @@ function applyResFil(){
     h.classList.toggle('cs-gone',act&&!na);g.classList.toggle('cs-gone',act&&!na);
     sm.innerHTML=act?(nOrd(na)+(nv?' \u00b7 <b style="color:var(--danger)">'+nv+' vencida'+(nv>1?'s':'')+'</b>':'')):sm.getAttribute('data-o');
   });
-  body.querySelectorAll('.cs-chip:not(.cs-ar)').forEach(function(c){var f=c.getAttribute('data-f');c.classList.toggle('on',f==='v'?_resFil.v:!!_resFil.a[f]);});
-  var lg=body.querySelector('.cs-lg');if(lg)lg.classList.toggle('filt',act);
+  if(typeof fxUpd==='function')fxUpd();
   window._resKeep=act?seen:null;
   var h=document.getElementById('csHint');if(h)h.textContent=act?(Object.keys(seen).length+(Object.keys(seen).length===1?' orden':' \u00f3rdenes')):'1 casilla = 1 orden por sub\u00e1rea';
 }
@@ -2710,7 +2727,7 @@ function renderTodasAreaBtns(){
 function toggleTodasArea(a){
   var s=window._todasAreas=window._todasAreas||{};
   s[a]=!s[a];
-  renderTodasAreaBtns();renderTable();
+  fxApply();
 }
 function renderTable(){
   var src=activeData();
@@ -2937,7 +2954,7 @@ function renderHistorico(){
   var _aOrderGlobal=['Disco','Aros','Telar','Varios','ALMC'];
   var _areasReales=new Set(RAW.map(function(r){return r.AREA;}).filter(Boolean));
   var _areasTodas=_aOrderGlobal.filter(function(a){return _areasReales.has(a);}).concat([..._areasReales].filter(function(a){return _aOrderGlobal.indexOf(a)===-1;}));
-  var _hSel=window._histAreas||{},_hAny=Object.keys(_hSel).some(function(k){return _hSel[k];});
+  var _hSel=window._todasAreas||{},_hAny=Object.keys(_hSel).some(function(k){return _hSel[k];});
   var _areasGlobal=_areasTodas.filter(function(a){return !_hAny||_hSel[a];});
   var _hBtns=_areasTodas.map(function(a){
     var on=!!_hSel[a],c=ac(a);
@@ -3033,7 +3050,7 @@ function renderHistorico(){
   });
   document.getElementById('histCharts').innerHTML=_hBar+_subBar+htmlTop+html;
 }
-function toggleHistArea(a){var s=window._histAreas=window._histAreas||{};s[a]=!s[a];if(!s[a]&&window._histSubs){Object.keys(window._histSubs).forEach(function(k){if(k.split('|')[0]===a)delete window._histSubs[k];});}renderHistorico();}
+function toggleHistArea(a){var s=window._todasAreas=window._todasAreas||{};s[a]=!s[a];if(!s[a]&&window._histSubs){Object.keys(window._histSubs).forEach(function(k){if(k.split('|')[0]===a)delete window._histSubs[k];});}fxApply();}
 function toggleHistSub(a,sb){var s=window._histSubs=window._histSubs||{},k=a+'|'+sb;s[k]=!s[k];renderHistorico();}
 function showSparkTip(el){
   if(!_hmTT)_hmTT=document.getElementById('hm-tooltip');
@@ -4270,6 +4287,24 @@ document.addEventListener('click',function(e){if(!e.target.closest||!e.target.cl
     host.appendChild(b);
   });
 })();
+</script>
+<script>
+function fxBuild(){
+  var sel=window._todasAreas||{},o='<div class="cs-lg" id="fxLg"><div class="cs-lr"><span class="cs-lt">\u00c1rea</span>';
+  ['Disco','Aros','Telar','Varios','ALMC'].filter(function(a){return DATA.some(function(r){return r.AREA===a;});}).forEach(function(a){o+='<span class="cs-chip cs-ar'+(sel[a]?' on':'')+'" onclick="toggleTodasArea(\''+a+'\')" style="display:inline-flex;align-items:center">'+areaIcon(a,14)+'<span style="margin-left:4px">'+aLbl(a)+'</span></span>';});
+  o+='</div><div class="cs-lr"><span class="cs-lt">Antig\u00fcedad</span>';
+  [['0','\u2264 15 d'],['1','16\u201330 d'],['2','31\u201360 d'],['3','> 60 d']].forEach(function(b){o+='<span class="cs-chip" data-f="'+b[0]+'" onclick="resFilToggle(\''+b[0]+'\')"><i class="cx'+b[0]+'"></i>'+b[1]+'</span>';});
+  o+='<span class="cs-chip" data-f="v" onclick="resFilToggle(\'v\')"><i class="cxv-k"></i>Vencida</span></div><span class="cs-clr" onclick="resFilClear()">Quitar filtros</span></div>';
+  var b=document.getElementById('fxBar');if(b){b.innerHTML=o;fxUpd();}}
+function fxUpd(){var lg=document.getElementById('fxLg');if(!lg)return;
+  lg.querySelectorAll('.cs-chip:not(.cs-ar)').forEach(function(c){var f=c.getAttribute('data-f');c.classList.toggle('on',f==='v'?_resFil.v:!!_resFil.a[f]);});
+  var sel=window._todasAreas||{};lg.querySelectorAll('.cs-ar').forEach(function(c,i){});
+  var a=Object.keys(sel).some(function(k){return sel[k];});
+  var g=Object.keys(_resFil.a).some(function(k){return _resFil.a[k];})||_resFil.v;
+  lg.classList.toggle('filt',a||g);}
+function fxApply(){fxBuild();refreshAll();applyResFil();if(document.getElementById('view-historico').classList.contains('active'))renderHistorico();if(document.getElementById('view-areas').classList.contains('active'))renderGantt();}
+document.addEventListener('DOMContentLoaded',function(){try{fxBuild();}catch(e){}});
+try{fxBuild();}catch(e){}
 </script>
 </body></html>
 
